@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>پنل ادمین | کافه نمونه ۵</title>
+<link href="../../shared-images/dc-favicon.svg" rel="icon" type="image/svg+xml"/>
+  <script>
+    if (location.protocol !== "file:" && !location.pathname.endsWith("/") && !location.pathname.endsWith(".html")) {
+      location.replace(location.pathname + "/" + location.search + location.hash);
+    }
+  </script>
+  <link rel="stylesheet" href="../../shared-admin/admin-app.css"/>
+</head>
+<body>
+  <div id="admRoot"></div>
+  <script src="../../shared-order/kitchen-bus.js"></script>
+  <script src="../../shared-admin/admin-store.js"></script>
+  <script src="../data.js"></script>
+  <script>
+    window.ADMIN_SITE_PROFILE = {
+      cafeId: "template",
+      siteTitle: "کافه نمونه ۵",
+      currency: "تومان",
+      menuUrl: "../index.html",
+      priceStep: 5000,
+      defaultTheme: { accent: "#b56a3b", accentText: "#ffffff", isDark: false },
+      capabilities: {
+        enTitles: true,
+        variants: true,
+        addCategories: true,
+        bilingual: false,
+        themeModeToggle: true,
+        exportDataJs: true,
+        surveysKey: null,
+        accountKey: null
+      },
+      infoFields: [
+        { key: "logoText", label: "متن / کاراکتر لوگو", type: "text" },
+        { key: "name", label: "نام کافه", type: "text" },
+        { key: "tagline", label: "توضیح کوتاه / شعار", type: "text" },
+        { key: "address", label: "آدرس", type: "text" },
+        { key: "hours", label: "ساعات کاری", type: "text" },
+        { key: "phone", label: "شماره تلفن", type: "text" },
+        { key: "instagram", label: "لینک اینستاگرام (اختیاری)", type: "text", dir: "ltr" },
+        { key: "mapUrl", label: "لینک نقشه و مسیریابی", type: "text", dir: "ltr" }
+      ]
+    };
+  </script>
+  <script src="../../shared-admin/admin-app.js"></script>
+</body>
+</html>

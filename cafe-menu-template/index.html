@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>کافه نمونه 5</title>
+<link href="../shared-images/dc-favicon.svg" rel="icon" type="image/svg+xml"/>
+  <meta name="description" content="منوی دیجیتال کافه با طراحی مدرن، جستجوی لحظه‌ای، دسته‌بندی و نمایش قیمت‌ها" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="../shared-order/menu-order.css" />
+</head>
+<body>
+  <!-- نوار بالایی -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="top-right">
+        <button id="aboutBtn" class="icon-pill-btn" type="button" aria-label="درباره کافه">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+          <span id="cafeBrandName" class="brand-name">کافه نمونه 5</span>
+        </button>
+      </div>
+
+      <div class="top-left">
+        <button id="themeBtn" class="icon-square-btn" type="button" aria-label="تغییر تم روشن و تاریک" title="تغییر تم">
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          </svg>
+        </button>
+
+        <div class="dropdown-wrap">
+          <button id="optionsBtn" class="icon-square-btn" type="button" aria-label="گزینه‌های بیشتر" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="5" r="2" />
+              <circle cx="12" cy="12" r="2" />
+              <circle cx="12" cy="19" r="2" />
+            </svg>
+          </button>
+          <div id="optionsMenu" class="dropdown-menu" hidden>
+            <button id="menuAboutItem" class="dropdown-item" type="button">درباره کافه و آدرس</button>
+            <button id="shareBtn" class="dropdown-item" type="button">اشتراک‌گذاری منو</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- نوار جستجو و مرتب‌سازی -->
+    <section class="controls-section" aria-label="جستجو و مرتب‌سازی">
+      <div class="search-box">
+        <input
+          id="searchInput"
+          type="search"
+          class="search-input"
+          placeholder="به دنبال چیزی هستید؟ جستجو کنید ..."
+          autocomplete="off"
+        />
+        <button id="clearSearchBtn" class="clear-btn" type="button" aria-label="پاک کردن جستجو" hidden>×</button>
+
+        <div class="search-actions">
+          <button id="searchSubmitBtn" class="action-btn" type="button" aria-label="جستجو" title="جستجو">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </button>
+
+          <div class="dropdown-wrap">
+            <button id="sortBtn" class="action-btn" type="button" aria-label="مرتب‌سازی" title="مرتب‌سازی" aria-expanded="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="6" y1="12" x2="18" y2="12" />
+                <line x1="10" y1="18" x2="14" y2="18" />
+              </svg>
+            </button>
+            <div id="sortMenu" class="dropdown-menu" hidden>
+              <button class="dropdown-item sort-option active" data-sort="default" type="button">پیش‌فرض</button>
+              <button class="dropdown-item sort-option" data-sort="price-desc" type="button">از قیمت زیاد به کم</button>
+              <button class="dropdown-item sort-option" data-sort="price-asc" type="button">از قیمت کم به زیاد</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- نوار افقی دسته‌بندی‌ها (Sticky) -->
+    <nav class="cat-nav" aria-label="دسته‌بندی محصولات">
+      <div id="categoryStrip" class="cat-strip"></div>
+    </nav>
+
+    <!-- عنوان بخش -->
+    <div class="section-divider">
+      <span class="divider-line"></span>
+      <h1 id="sectionTitle" class="section-title">تمامی محصولات</h1>
+      <span class="divider-line"></span>
+    </div>
+
+    <!-- گرید کارت‌های منو -->
+    <section id="productGrid" class="product-grid" aria-live="polite"></section>
+
+    <!-- حالت بدون نتیجه -->
+    <div id="emptyState" class="empty-state" hidden>
+      <p>محصولی با این مشخصات پیدا نشد.</p>
+      <button id="resetFiltersBtn" class="reset-btn" type="button">نمایش همه محصولات</button>
+    </div>
+  </main>
+
+  <!-- مودال جزئیات محصول -->
+  <div id="productModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-sheet">
+      <button id="closeProductModal" class="modal-close" type="button" aria-label="بستن">×</button>
+      <div id="modalImageWrap" class="modal-image-wrap" hidden>
+        <img id="modalImage" src="" alt="" />
+      </div>
+      <div class="modal-body">
+        <div class="modal-meta-row">
+          <span id="modalAvailability" class="status-pill">✓ موجود</span>
+          <span id="modalCategoryTag" class="cat-pill"></span>
+        </div>
+        <h2 id="modalTitle" class="modal-title"></h2>
+        <p id="modalEnTitle" class="modal-en-title"></p>
+        <p id="modalDesc" class="modal-desc"></p>
+        <div id="modalVariants" class="modal-variants"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال درباره کافه -->
+  <div id="aboutModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="modal-sheet about-sheet">
+      <button id="closeAboutModal" class="modal-close" type="button" aria-label="بستن">×</button>
+      <div class="about-header">
+        <div id="aboutLogo" class="about-logo">5</div>
+        <h2 id="aboutTitle" class="about-title"></h2>
+        <p id="aboutTagline" class="about-tagline"></p>
+      </div>
+      <div id="aboutDetails" class="about-details"></div>
+    </div>
+  </div>
+
+  <!-- پیام اعلان (Toast) -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="../shared-order/kitchen-bus.js"></script>
+  <script>
+    window.CAFE_ADMIN_SITE_ID = "template";
+    window.CAFE_ORDER_CONFIG = {
+      cafeId: "template",
+      cafeName: "کافه نمونه ۵",
+      currency: "تومان",
+      lang: "fa",
+      theme: {
+        accent: "#b56a3b",
+        accentText: "#ffffff",
+        accentSoft: "rgba(181, 106, 59, 0.14)"
+      }
+    };
+  </script>
+  <script src="../shared-admin/admin-store.js"></script>
+  <script src="../shared-admin/site-runtime.js"></script>
+  <script src="../shared-order/menu-order.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

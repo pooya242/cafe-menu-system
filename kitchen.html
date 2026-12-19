@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>سیستم کافی شاپ | نمایشگر زنده سفارش‌ها</title>
+<link href="shared-images/dc-favicon.svg" rel="icon" type="image/svg+xml"/>
+  <style>
+    @font-face {
+      font-family: VazirKDS;
+      src: url("naya-menu/assets/fonts/Vazir-Medium.ttf") format("truetype");
+      font-weight: 500;
+      font-display: swap;
+    }
+
+    :root {
+      --k-bg: #0f141b;
+      --k-surface: #171e28;
+      --k-surface-alt: #1e2734;
+      --k-border: rgba(255, 255, 255, 0.1);
+      --k-text: #f8fafc;
+      --k-muted: #94a3b8;
+      --k-blue: #3b82f6;
+      --k-amber: #f59e0b;
+      --k-green: #22c55e;
+      --k-gray: #64748b;
+      --k-red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "VazirKDS", Tahoma, Arial, sans-serif;
+      background: var(--k-bg);
+      color: var(--k-text);
+      direction: rtl;
+      min-height: 100vh;
+    }
+
+    .kds-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 20, 27, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--k-border);
+      padding: 14px 20px;
+    }
+
+    .kds-header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .kds-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kds-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .kds-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f141b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .kds-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .kds-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--k-muted);
+    }
+
+    .kds-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .kds-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: var(--k-surface);
+      border: 1px solid var(--k-border);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .kds-stat-pill b {
+      font-family: Arial, sans-serif;
+      font-size: 0.95rem;
+    }
+
+    .kds-stat--new b { color: #60a5fa; }
+    .kds-stat--preparing b { color: #fbbf24; }
+    .kds-stat--ready b { color: #4ade80; }
+    .kds-stat--served b { color: #cbd5e1; }
+
+    .kds-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kds-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--k-border);
+      background: var(--k-surface);
+      color: var(--k-text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .kds-btn:hover {
+      border-color: var(--k-amber);
+    }
+
+    .kds-btn.is-active {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--k-amber);
+      color: #fde68a;
+    }
+
+    .kds-filter-bars {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kds-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .kds-pill {
+      border: 1px solid var(--k-border);
+      background: var(--k-surface);
+      color: var(--k-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .kds-pill:hover {
+      color: var(--k-text);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .kds-pill.is-active {
+      background: var(--k-amber);
+      border-color: var(--k-amber);
+      color: #0f141b;
+    }
+
+    .kds-main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .kds-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .kds-ticket {
+      background: var(--k-surface);
+      border: 1px solid var(--k-border);
+      border-top: 4px solid var(--k-blue);
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .kds-ticket--new { border-top-color: var(--k-blue); }
+    .kds-ticket--preparing { border-top-color: var(--k-amber); }
+    .kds-ticket--ready { border-top-color: var(--k-green); }
+    .kds-ticket--served { border-top-color: var(--k-gray); opacity: 0.85; }
+    .kds-ticket--cancelled { border-top-color: var(--k-red); opacity: 0.78; }
+
+    .kds-ticket-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--k-border);
+    }
+
+    .kds-ticket-head > div:first-child {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .kds-ticket-code {
+      font-size: 1.05rem;
+      font-weight: 900;
+      font-family: Arial, sans-serif;
+      color: #ffffff;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+
+    .kds-cafe-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .kds-table-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      font-size: 0.9rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .kds-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--k-muted);
+    }
+
+    .kds-status-tag {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .kds-status-tag--new { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+    .kds-status-tag--preparing { background: rgba(245, 158, 11, 0.18); color: #fde68a; }
+    .kds-status-tag--ready { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .kds-status-tag--served { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+    .kds-status-tag--cancelled { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+
+    .kds-items {
+      background: var(--k-surface-alt);
+      border: 1px solid var(--k-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .kds-item-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
+    .kds-item-left {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-weight: 700;
+    }
+
+    .kds-qty {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 7px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      font-family: Arial, sans-serif;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .kds-item-price {
+      font-size: 0.78rem;
+      color: var(--k-muted);
+      white-space: nowrap;
+    }
+
+    .kds-notes {
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px dashed rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      font-size: 0.83rem;
+      line-height: 1.55;
+    }
+
+    .kds-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding-top: 2px;
+    }
+
+    .kds-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .kds-act-btn {
+      flex: 1 1 auto;
+      padding: 9px 10px;
+      border: none;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .kds-act-btn:hover { opacity: 0.92; }
+    .kds-act-btn:active { transform: scale(0.97); }
+
+    .kds-act-primary--preparing { background: #f59e0b; color: #0f141b; }
+    .kds-act-primary--ready { background: #22c55e; color: #052e16; }
+    .kds-act-primary--served { background: #3b82f6; color: #ffffff; }
+    .kds-act-ghost {
+      flex: 0 0 auto;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--k-text);
+      border: 1px solid var(--k-border);
+      padding: 8px 11px;
+    }
+    .kds-act-danger {
+      flex: 0 0 auto;
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 8px 11px;
+    }
+
+    .kds-hami-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 0.76rem;
+    }
+    .kds-hami-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .kds-hami-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(148, 163, 184, 0.14);
+      color: #e2e8f0;
+    }
+    .kds-hami-pill--confirmed {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+    .kds-hami-pill--rejected,
+    .kds-hami-pill--failed {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    .kds-hami-pill--pending_confirm {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+    .kds-hami-pill--pending {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+    .kds-hami-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .kds-act-hami-confirm {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      padding: 5px 10px;
+      font-size: 0.74rem;
+    }
+    .kds-act-hami-reject {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      padding: 5px 10px;
+      font-size: 0.74rem;
+    }
+
+    .kds-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(4, 7, 13, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .kds-modal-backdrop.is-open {
+      display: flex;
+    }
+    .kds-modal {
+      width: min(460px, 100%);
+      background: #171e29;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 18px;
+      color: #f8fafc;
+      display: grid;
+      gap: 12px;
+    }
+    .kds-modal h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+    .kds-modal label {
+      display: grid;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+    .kds-modal select,
+    .kds-modal textarea {
+      width: 100%;
+      background: #0f141c;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+    .kds-modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .kds-empty {
+      text-align: center;
+      padding: 64px 20px;
+      background: var(--k-surface);
+      border: 1px dashed var(--k-border);
+      border-radius: 20px;
+      color: var(--k-muted);
+    }
+
+    .kds-empty h2 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      color: var(--k-text);
+    }
+
+    .kds-empty p {
+      margin: 0;
+      font-size: 0.88rem;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .kds-header,
+      .kds-actions,
+      .kds-hami-btns,
+      .kds-modal-backdrop,
+      .kds-empty {
+        display: none !important;
+      }
+      .kds-main {
+        padding: 0 !important;
+      }
+      .kds-grid {
+        display: block !important;
+      }
+      .kds-ticket {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #000000 !important;
+        box-shadow: none !important;
+        margin-bottom: 14px !important;
+        page-break-inside: avoid;
+        width: 80mm;
+      }
+      .kds-items,
+      .kds-notes,
+      .kds-table-badge,
+      .kds-cafe-badge {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border-color: #000000 !important;
+      }
+      .kds-ticket-code,
+      .kds-qty,
+      .kds-item-price {
+        color: #000000 !important;
+      }
+      body.kds-printing-single .kds-ticket:not(.is-printing) {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="kds-header">
+    <div class="kds-header-inner">
+      <div class="kds-top-row">
+        <div class="kds-brand">
+          <div class="kds-logo">K</div>
+          <div>
+            <h1 class="kds-title">سیستم کافی شاپ — نمایشگر زنده سفارش‌ها</h1>
+            <p class="kds-subtitle">دریافت خودکار سفارش از تمام ۶ منوی کافه در مرورگر</p>
+          </div>
+        </div>
+
+        <div class="kds-stats">
+          <div class="kds-stat-pill kds-stat--new">جدید: <b id="statNew">0</b></div>
+          <div class="kds-stat-pill kds-stat--preparing">در حال آماده‌سازی: <b id="statPreparing">0</b></div>
+          <div class="kds-stat-pill kds-stat--ready">آماده تحویل: <b id="statReady">0</b></div>
+          <div class="kds-stat-pill kds-stat--served">تحویل شده: <b id="statServed">0</b></div>
+        </div>
+
+        <div class="kds-controls">
+          <button type="button" class="kds-btn is-active" id="soundToggleBtn" aria-pressed="true">صدا: روشن</button>
+          <button type="button" class="kds-btn" id="clearDoneBtn">پاک کردن تکمیل‌شده‌ها</button>
+        </div>
+      </div>
+
+      <div class="kds-filter-bars">
+        <div class="kds-pills-row" id="cafeFilters" aria-label="فیلتر کافه"></div>
+        <div class="kds-pills-row" id="statusFilters" aria-label="فیلتر وضعیت"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="kds-main">
+    <div id="kdsEmpty" class="kds-empty" style="display:none;">
+      <h2>سفارشی برای نمایش وجود ندارد</h2>
+      <p>به محض ثبت سفارش در هر یک از منوهای کافه، فیش سفارش به‌صورت خودکار اینجا ظاهر می‌شود.</p>
+    </div>
+    <section id="kdsGrid" class="kds-grid" aria-live="polite"></section>
+  </main>
+
+  <script src="shared-order/kitchen-bus.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var bus = window.CafeKitchenBus;
+      if (!bus) return;
+
+      var params = new URLSearchParams(window.location.search);
+      var initialCafe = params.get("cafe") || "all";
+      if (initialCafe !== "all" && !bus.CAFE_META[initialCafe]) {
+        initialCafe = "all";
+      }
+
+      var state = {
+        cafeFilter: initialCafe,
+        statusFilter: "active",
+        soundEnabled: true,
+      };
+
+      var seenIds = {};
+      var initialized = false;
+      var audioCtx = null;
+
+      var CAFES = [
+        { id: "all", label: "همه کافه‌ها" },
+        { id: "ansoo", label: "کافه نمونه ۱" },
+        { id: "august", label: "کافه نمونه ۲" },
+        { id: "naya", label: "کافه نمونه ۳" },
+        { id: "florence", label: "کافه نمونه ۴" },
+        { id: "template", label: "کافه نمونه ۵" },
+        { id: "brioche", label: "کافه نمونه ۶" },
+      ];
+
+      (function applyServerBootCafes() {
+        var boot = window.__CAFE_SERVER_BOOT__;
+        if (!boot || !Array.isArray(boot.sites) || !boot.sites.length) return;
+        if (boot.singleSiteId) {
+          var singleItem = boot.sites.filter(function (s) { return s.cafeId === boot.singleSiteId; })[0] || boot.sites[0];
+          CAFES = [{ id: singleItem.cafeId, label: singleItem.name }];
+          state.cafeFilter = singleItem.cafeId;
+        } else {
+          CAFES = [{ id: "all", label: "همه کافه‌ها" }].concat(
+            boot.sites.map(function (s) { return { id: s.cafeId, label: s.name }; })
+          );
+        }
+      })();
+
+      function syncFromServer() {
+        if (!bus.isServerMode || !bus.isServerMode() || !bus.syncOrdersFromServer) {
+          return Promise.resolve();
+        }
+        return bus.syncOrdersFromServer(state.cafeFilter, "kds").then(function () {
+          render();
+        }).catch(function () {});
+      }
+
+      var STATUS_TABS = [
+        { id: "active", label: "سفارش‌های فعال" },
+        { id: "new", label: "جدید" },
+        { id: "preparing", label: "در حال آماده‌سازی" },
+        { id: "ready", label: "آماده تحویل" },
+        { id: "done", label: "تکمیل‌شده / لغو" },
+      ];
+
+      var elGrid = document.getElementById("kdsGrid");
+      var elEmpty = document.getElementById("kdsEmpty");
+      var elCafeFilters = document.getElementById("cafeFilters");
+      var elStatusFilters = document.getElementById("statusFilters");
+      var elSoundBtn = document.getElementById("soundToggleBtn");
+      var elClearDoneBtn = document.getElementById("clearDoneBtn");
+      var elStatNew = document.getElementById("statNew");
+      var elStatPreparing = document.getElementById("statPreparing");
+      var elStatReady = document.getElementById("statReady");
+      var elStatServed = document.getElementById("statServed");
+
+      function playChime() {
+        if (!state.soundEnabled) return;
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
+          var now = audioCtx.currentTime;
+          [880, 1174.66].forEach(function (freq, idx) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.14 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.25);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.14);
+            osc.stop(now + idx * 0.14 + 0.26);
+          });
+        } catch (e) {
+          // ignore autoplay restriction before first interaction
+        }
+      }
+
+      function formatTimeInfo(iso) {
+        if (!iso) return "";
+        try {
+          var d = new Date(iso);
+          var diffSec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+          var rel = "هم‌اکنون";
+          if (diffSec >= 3600) {
+            rel = Math.floor(diffSec / 3600) + " ساعت پیش";
+          } else if (diffSec >= 60) {
+            rel = Math.floor(diffSec / 60) + " دقیقه پیش";
+          }
+          var hhmm = d.toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+          return hhmm + " (" + rel + ")";
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function renderFilterPills() {
+        elCafeFilters.innerHTML = "";
+        CAFES.forEach(function (c) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "kds-pill" + (state.cafeFilter === c.id ? " is-active" : "");
+          btn.textContent = c.label;
+          btn.addEventListener("click", function () {
+            state.cafeFilter = c.id;
+            renderFilterPills();
+            render();
+            syncFromServer();
+          });
+          elCafeFilters.appendChild(btn);
+        });
+
+        elStatusFilters.innerHTML = "";
+        STATUS_TABS.forEach(function (st) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "kds-pill" + (state.statusFilter === st.id ? " is-active" : "");
+          btn.textContent = st.label;
+          btn.addEventListener("click", function () {
+            state.statusFilter = st.id;
+            renderFilterPills();
+            render();
+          });
+          elStatusFilters.appendChild(btn);
+        });
+      }
+
+      function printSingleTicket(card) {
+        document.body.classList.add("kds-printing-single");
+        card.classList.add("is-printing");
+        var cleanup = function () {
+          document.body.classList.remove("kds-printing-single");
+          card.classList.remove("is-printing");
+          window.removeEventListener("afterprint", cleanup);
+        };
+        window.addEventListener("afterprint", cleanup);
+        try {
+          window.print();
+        } finally {
+          setTimeout(cleanup, 600);
+        }
+      }
+
+      function makeActionBtn(label, cls, onClick) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "kds-act-btn " + cls;
+        b.textContent = label;
+        b.addEventListener("click", onClick);
+        return b;
+      }
+
+      var rejectModalBackdrop = null;
+      function openKdsRejectModal(order) {
+        if (!rejectModalBackdrop) {
+          rejectModalBackdrop = document.createElement("div");
+          rejectModalBackdrop.className = "kds-modal-backdrop";
+          rejectModalBackdrop.id = "kdsHamiRejectModal";
+          document.body.appendChild(rejectModalBackdrop);
+        }
+        var reasons = (bus && Array.isArray(bus.HAMI_REJECT_REASONS) && bus.HAMI_REJECT_REASONS.length)
+          ? bus.HAMI_REJECT_REASONS
+          : [
+              { code: "out_of_stock", fa: "اتمام موجودی اقلام" },
+              { code: "kitchen_busy", fa: "شلوغی آشپزخانه" },
+              { code: "price_mismatch", fa: "مغایرت قیمت" },
+              { code: "customer_cancelled", fa: "انصراف مشتری" },
+              { code: "other", fa: "سایر موارد" },
+            ];
+        rejectModalBackdrop.innerHTML = "";
+        var box = document.createElement("div");
+        box.className = "kds-modal";
+        var h = document.createElement("h3");
+        h.textContent = "رد فاکتور فروش در حامی (#" + order.code + ")";
+        box.appendChild(h);
+
+        var lblR = document.createElement("label");
+        lblR.textContent = "علت رد فاکتور:";
+        var sel = document.createElement("select");
+        reasons.forEach(function (r) {
+          var op = document.createElement("option");
+          op.value = r.code;
+          op.textContent = r.fa;
+          sel.appendChild(op);
+        });
+        lblR.appendChild(sel);
+        box.appendChild(lblR);
+
+        var lblN = document.createElement("label");
+        lblN.textContent = "توضیحات تکمیلی (اختیاری):";
+        var txt = document.createElement("textarea");
+        txt.rows = 2;
+        txt.placeholder = "مثلاً اتمام شیر یا زمان طولانی...";
+        lblN.appendChild(txt);
+        box.appendChild(lblN);
+
+        var foot = document.createElement("div");
+        foot.className = "kds-modal-foot";
+        var btnCancel = makeActionBtn("انصراف", "kds-act-ghost", function () {
+          rejectModalBackdrop.classList.remove("is-open");
+        });
+        var btnOk = makeActionBtn("✕ ثبت رد فاکتور حامی", "kds-act-danger", function () {
+          btnOk.disabled = true;
+          bus
+            .rejectHamiInvoice(order.cafeId, order.id, sel.value, txt.value.trim(), true)
+            .then(function () {
+              btnOk.disabled = false;
+              rejectModalBackdrop.classList.remove("is-open");
+              syncFromServer();
+            })
+            .catch(function () {
+              btnOk.disabled = false;
+            });
+        });
+        foot.appendChild(btnCancel);
+        foot.appendChild(btnOk);
+        box.appendChild(foot);
+
+        rejectModalBackdrop.onclick = function (e) {
+          if (e.target === rejectModalBackdrop) rejectModalBackdrop.classList.remove("is-open");
+        };
+        rejectModalBackdrop.appendChild(box);
+        rejectModalBackdrop.classList.add("is-open");
+      }
+
+      function kdsHamiPillClass(hStatus) {
+        if (hStatus === "confirmed") return "kds-hami-pill kds-hami-pill--confirmed";
+        if (hStatus === "rejected") return "kds-hami-pill kds-hami-pill--rejected";
+        if (hStatus === "failed") return "kds-hami-pill kds-hami-pill--failed";
+        if (hStatus === "queued") return "kds-hami-pill kds-hami-pill--pending";
+        if (hStatus === "pending_confirmation") return "kds-hami-pill kds-hami-pill--pending_confirm";
+        return "kds-hami-pill";
+      }
+
+      function render() {
+        var allOrders = bus.getOrders(state.cafeFilter);
+
+        var hasBrandNew = false;
+        allOrders.forEach(function (o) {
+          if (!seenIds[o.id]) {
+            seenIds[o.id] = true;
+            if (initialized && o.status === "new") {
+              hasBrandNew = true;
+            }
+          }
+        });
+        initialized = true;
+        if (hasBrandNew) playChime();
+
+        var counts = { new: 0, preparing: 0, ready: 0, served: 0 };
+        allOrders.forEach(function (o) {
+          if (counts.hasOwnProperty(o.status)) counts[o.status]++;
+        });
+        elStatNew.textContent = String(counts.new);
+        elStatPreparing.textContent = String(counts.preparing);
+        elStatReady.textContent = String(counts.ready);
+        elStatServed.textContent = String(counts.served);
+
+        var visible = allOrders.filter(function (o) {
+          if (state.statusFilter === "active") {
+            return o.status === "new" || o.status === "preparing" || o.status === "ready";
+          }
+          if (state.statusFilter === "done") {
+            return o.status === "served" || o.status === "cancelled";
+          }
+          return o.status === state.statusFilter;
+        });
+
+        elGrid.innerHTML = "";
+        if (!visible.length) {
+          elEmpty.style.display = "block";
+          return;
+        }
+        elEmpty.style.display = "none";
+
+        visible.forEach(function (order) {
+          var sKey = order.status || "new";
+          var card = document.createElement("article");
+          card.className = "kds-ticket kds-ticket--" + sKey;
+          card.setAttribute("data-order-id", order.id);
+
+          var head = document.createElement("div");
+          head.className = "kds-ticket-head";
+
+          var leftHead = document.createElement("div");
+          var codeEl = document.createElement("div");
+          codeEl.className = "kds-ticket-code";
+          codeEl.textContent = "#" + order.code;
+          var cafeBadge = document.createElement("span");
+          cafeBadge.className = "kds-cafe-badge";
+          cafeBadge.textContent = order.cafeName || order.cafeId;
+          leftHead.appendChild(codeEl);
+          leftHead.appendChild(cafeBadge);
+
+          var tableBadge = document.createElement("div");
+          tableBadge.className = "kds-table-badge";
+          if (!order.tableNumber) {
+            tableBadge.textContent = "بدون میز";
+          } else if (/^(?:میز|table|بیرون|پیک)(?:\s|:|$)/i.test(order.tableNumber)) {
+            tableBadge.textContent = order.tableNumber;
+          } else {
+            tableBadge.textContent = "میز: " + order.tableNumber;
+          }
+
+          head.appendChild(leftHead);
+          head.appendChild(tableBadge);
+          card.appendChild(head);
+
+          var meta = document.createElement("div");
+          meta.className = "kds-meta-row";
+          var statusTag = document.createElement("span");
+          statusTag.className = "kds-status-tag kds-status-tag--" + sKey;
+          statusTag.textContent = bus.getStatusLabel(sKey, "fa");
+          var typeTxt = order.orderType === "takeaway" ? "بیرون‌بر • " : (order.orderType === "delivery" ? "ارسال پیک • " : "");
+          var timeSpan = document.createElement("span");
+          timeSpan.textContent =
+            typeTxt +
+            (order.customerName ? "مشتری: " + order.customerName + " • " : "") +
+            (order.customerPhone ? "تلفن: " + order.customerPhone + " • " : "") +
+            formatTimeInfo(order.createdAt);
+          meta.appendChild(statusTag);
+          meta.appendChild(timeSpan);
+          card.appendChild(meta);
+          if (order.deliveryAddress) {
+            var addrEl = document.createElement("div");
+            addrEl.className = "kds-meta-row";
+            addrEl.textContent = "📍 آدرس: " + order.deliveryAddress;
+            card.appendChild(addrEl);
+          }
+
+          var itemsWrap = document.createElement("div");
+          itemsWrap.className = "kds-items";
+          (order.items || []).forEach(function (it) {
+            var r = document.createElement("div");
+            r.className = "kds-item-row";
+            var l = document.createElement("div");
+            l.className = "kds-item-left";
+            var q = document.createElement("span");
+            q.className = "kds-qty";
+            q.textContent = String(it.qty);
+            var nm = document.createElement("span");
+            nm.textContent = it.name + (it.variant ? " (" + it.variant + ")" : "");
+            l.appendChild(q);
+            l.appendChild(nm);
+
+            var p = document.createElement("span");
+            p.className = "kds-item-price";
+            p.textContent = it.price > 0 ? bus.formatPrice(it.subtotal) + " " + (order.currency || "تومان") : "رایگان";
+
+            r.appendChild(l);
+            r.appendChild(p);
+            itemsWrap.appendChild(r);
+          });
+          card.appendChild(itemsWrap);
+
+          if (order.notes) {
+            var notes = document.createElement("div");
+            notes.className = "kds-notes";
+            notes.textContent = "توضیحات سیستم کافی شاپ: " + order.notes;
+            card.appendChild(notes);
+          }
+
+          var totalRow = document.createElement("div");
+          totalRow.className = "kds-total-row";
+          var tl = document.createElement("span");
+          tl.textContent = "جمع کل (" + (order.totalCount || 0) + " مورد)";
+          var tr = document.createElement("span");
+          tr.textContent =
+            order.totalPrice > 0
+              ? bus.formatPrice(order.totalPrice) + " " + (order.currency || "تومان")
+              : "رایگان";
+          totalRow.appendChild(tl);
+          totalRow.appendChild(tr);
+          card.appendChild(totalRow);
+
+          var hStatus = order.hamiStatus || "not_synced";
+          var serverMode = bus.isServerMode && bus.isServerMode();
+          if (serverMode || hStatus !== "not_synced") {
+            var hBar = document.createElement("div");
+            hBar.className = "kds-hami-bar";
+            var hInfo = document.createElement("div");
+            hInfo.className = "kds-hami-info";
+            var hPill = document.createElement("span");
+            hPill.className = kdsHamiPillClass(hStatus);
+            hPill.textContent = "حامی: " + (bus.getHamiStatusLabel ? bus.getHamiStatusLabel(hStatus, "fa") : hStatus);
+            hInfo.appendChild(hPill);
+            if (order.hamiInvoiceNumber) {
+              var invEl = document.createElement("bdi");
+              invEl.dir = "ltr";
+              invEl.textContent = "#" + order.hamiInvoiceNumber;
+              hInfo.appendChild(invEl);
+            }
+            if (hStatus === "rejected" && order.hamiRejectReason) {
+              var rejEl = document.createElement("span");
+              rejEl.textContent = "علت: " + order.hamiRejectReason;
+              hInfo.appendChild(rejEl);
+            }
+            hBar.appendChild(hInfo);
+
+            if (serverMode) {
+              var hBtns = document.createElement("div");
+              hBtns.className = "kds-hami-btns";
+              if (hStatus !== "confirmed" && hStatus !== "rejected") {
+                hBtns.appendChild(
+                  makeActionBtn("✓ تایید حامی", "kds-act-hami-confirm", function () {
+                    bus.confirmHamiInvoice(order.cafeId, order.id, "", true).then(syncFromServer);
+                  })
+                );
+              }
+              if (hStatus !== "rejected") {
+                hBtns.appendChild(
+                  makeActionBtn("✕ رد حامی", "kds-act-hami-reject", function () {
+                    openKdsRejectModal(order);
+                  })
+                );
+              }
+              if (hBtns.childNodes.length) hBar.appendChild(hBtns);
+            }
+            card.appendChild(hBar);
+          }
+
+          var actions = document.createElement("div");
+          actions.className = "kds-actions";
+          var kdsOpts = { viaKds: true, cafeId: order.cafeId };
+
+          if (sKey === "new") {
+            actions.appendChild(
+              makeActionBtn("شروع آماده‌سازی", "kds-act-primary--preparing", function () {
+                bus.updateStatus(order.id, "preparing", kdsOpts);
+              })
+            );
+            actions.appendChild(
+              makeActionBtn("لغو", "kds-act-danger", function () {
+                bus.updateStatus(order.id, "cancelled", kdsOpts);
+              })
+            );
+          } else if (sKey === "preparing") {
+            actions.appendChild(
+              makeActionBtn("آماده تحویل", "kds-act-primary--ready", function () {
+                bus.updateStatus(order.id, "ready", kdsOpts);
+              })
+            );
+            actions.appendChild(
+              makeActionBtn("لغو", "kds-act-danger", function () {
+                bus.updateStatus(order.id, "cancelled", kdsOpts);
+              })
+            );
+          } else if (sKey === "ready") {
+            actions.appendChild(
+              makeActionBtn("تحویل شد", "kds-act-primary--served", function () {
+                bus.updateStatus(order.id, "served", kdsOpts);
+              })
+            );
+          } else {
+            actions.appendChild(
+              makeActionBtn("بازگردانی به جدید", "kds-act-ghost", function () {
+                bus.updateStatus(order.id, "new", kdsOpts);
+              })
+            );
+            actions.appendChild(
+              makeActionBtn("حذف فیش", "kds-act-danger", function () {
+                bus.removeOrder(order.id, kdsOpts);
+              })
+            );
+          }
+
+          actions.appendChild(
+            makeActionBtn("چاپ فیش", "kds-act-ghost", function () {
+              printSingleTicket(card);
+            })
+          );
+
+          card.appendChild(actions);
+          elGrid.appendChild(card);
+        });
+      }
+
+      elSoundBtn.addEventListener("click", function () {
+        state.soundEnabled = !state.soundEnabled;
+        elSoundBtn.classList.toggle("is-active", state.soundEnabled);
+        elSoundBtn.setAttribute("aria-pressed", String(state.soundEnabled));
+        elSoundBtn.textContent = state.soundEnabled ? "صدا: روشن" : "صدا: خاموش";
+        if (state.soundEnabled) playChime();
+      });
+
+      elClearDoneBtn.addEventListener("click", function () {
+        var list = bus.getOrders(state.cafeFilter);
+        list.forEach(function (o) {
+          if (o.status === "served" || o.status === "cancelled") {
+            bus.removeOrder(o.id, { viaKds: true, cafeId: o.cafeId });
+          }
+        });
+      });
+
+      renderFilterPills();
+      render();
+      syncFromServer();
+      bus.subscribe(render);
+      window.addEventListener("focus", function () {
+        render();
+        syncFromServer();
+      });
+      setInterval(render, 2000);
+
+      if (bus.isServerMode && bus.isServerMode() && typeof EventSource === "function") {
+        var bootApiBase = (window.__CAFE_SERVER_BOOT__ && window.__CAFE_SERVER_BOOT__.apiBase) || "";
+        var evSrc = new EventSource(bootApiBase + "/api/sites/all/events");
+        evSrc.onmessage = function (ev) {
+          if (!ev || !ev.data) return;
+          try {
+            var parsed = JSON.parse(ev.data);
+            if (parsed && (parsed.type === "orders-updated" || parsed.type === "hami-updated")) {
+              syncFromServer();
+            }
+          } catch (e) {}
+        };
+      }
+    })();
+  </script>
+</body>
+</html>
